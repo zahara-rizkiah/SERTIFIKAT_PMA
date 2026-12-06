@@ -141,6 +141,11 @@
     initSetup();
     initLogin();
 
+    if (/(^|\.)github\.io$/i.test(location.hostname)) {
+      const previewLink = $("previewStudioLink");
+      if (previewLink) previewLink.hidden = false;
+    }
+
     try {
       const res = await fetch("/api/auth/status", { headers: { Accept: "application/json" } });
       const data = await res.json();

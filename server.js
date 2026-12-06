@@ -779,8 +779,9 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (/^\/v\/[^/]+\/?$/.test(pathname)) {
-    serveStatic(req, res, "/verifikasi.html");
+  if (/^\/v\/([^/]+)\/?$/.test(pathname)) {
+    const token = /^\/v\/([^/]+)\/?$/.exec(pathname)[1];
+    redirect(res, "/verifikasi.html?id=" + token);
     return;
   }
 

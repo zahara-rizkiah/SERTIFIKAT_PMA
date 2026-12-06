@@ -280,7 +280,7 @@
         toast(t("invalidCode"));
         return;
       }
-      location.href = "/verifikasi.html?id=" + encodeURIComponent(code);
+      location.href = "verifikasi.html?id=" + encodeURIComponent(code);
     });
 
     applyLang();
