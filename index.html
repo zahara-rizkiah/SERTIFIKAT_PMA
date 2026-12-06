@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Sertifikat PMA</title>
+  <meta name="description" content="Studio Sertifikat PMA — unggah template, masukkan nama massal, dan setiap sertifikat otomatis punya QR verifikasi unik." />
+  <link rel="icon" href="assets/img/favicon.png" />
+
+  <!-- Tailwind CSS (CDN) + brand design tokens -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 50: "#f1f5fb", 100: "#dbe7f5", 200: "#bfd3ec", 300: "#93b3dd", 400: "#5f8dc8", 500: "#3b6eae", 600: "#2c5591", 700: "#234576", 800: "#173a66", 900: "#0b1f3a", 950: "#071527" },
+            gold: { 100: "#fbf5e7", 300: "#e6d3a3", 500: "#c9a24a", 700: "#a17f2f" }
+          },
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            display: ["Playfair Display", "Georgia", "serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="bg-slate-100 antialiased">
+  <header class="topbar sticky top-0 z-50">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <img src="assets/img/pma-logo.png" alt="" width="44" height="44" />
+        </span>
+        <span class="brand__text">
+          <strong data-i18n="brand">Studio Sertifikat PMA</strong>
+          <small data-i18n="brandSub">Template + QR verifikasi</small>
+        </span>
+      </div>
+
+      <div class="topbar__actions flex items-center gap-2">
+        <span class="save-state" id="saveState" title=""></span>
+        <button class="icon-btn" id="btnHelp" type="button" aria-label="Panduan">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1" fill="currentColor"/></svg>
+          <span data-i18n="help">Panduan</span>
+        </button>
+        <a class="icon-btn" href="/verifikasi.html" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m8 11 2.2 2.2L14.5 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="verifyPage">Verifikasi</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Bahasa antarmuka">
+          <button type="button" class="lang-switch__btn is-active" data-uilang="id">ID</button>
+          <button type="button" class="lang-switch__btn" data-uilang="en">EN</button>
+        </div>
+        <button class="icon-btn" id="btnLogout" type="button" aria-label="Keluar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M10 12h10m0 0-3-3m3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="logout">Keluar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app is-sidebar-hidden">
+    <!-- ============ SIDEBAR / FORM ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Formulir sertifikat">
+
+      <details class="panel">
+        <summary class="panel__head">
+          <span class="panel__icon" aria-hidden="true">1</span>
+          <span>
+            <strong data-i18n="secTemplate">Template Sertifikat</strong>
+            <small data-i18n="secTemplateSub">Unggah desain yang sudah jadi</small>
+          </span>
+        </summary>
+        <div class="panel__body">
+          <label class="dropzone" id="dropzone">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <strong data-i18n="dropTitle">Letakkan template di sini</strong>
+            <span data-i18n="dropText">Klik atau tarik file PNG, JPG, PDF, atau DOCX</span>
+            <input id="bgUpload" type="file" accept="image/*,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+          </label>
+          <div class="template-name" id="templateName" hidden></div>
+          <p class="hint" data-i18n="templateHint">Template sudah berisi desain dan tanda tangan. Studio hanya menambahkan nama, kategori, dan QR.</p>
+
+          <div class="inline-actions">
+            <button class="btn btn--ghost btn--danger" id="btnClearBg" type="button" data-i18n="removeBg" hidden>Hapus template</button>
+          </div>
+
+          <div class="preset-label" data-i18n="presetLabel">Atau pakai desain bawaan</div>
+          <div class="preset-grid" id="presetGrid">
+            <button type="button" class="preset" data-preset="navy" title="Navy Gold">
+              <span class="preset__swatch" style="--p1:#0b1f3a;--p2:#c9a86a"></span>
+              <span>Navy Gold</span>
+            </button>
+            <button type="button" class="preset" data-preset="ivory" title="Ivory Classic">
+              <span class="preset__swatch" style="--p1:#f7f0df;--p2:#a9853b"></span>
+              <span>Ivory Classic</span>
+            </button>
+            <button type="button" class="preset" data-preset="emerald" title="Emerald Modern">
+              <span class="preset__swatch" style="--p1:#eaf5ef;--p2:#0f6b4f"></span>
+              <span>Emerald Modern</span>
+            </button>
+            <button type="button" class="preset" data-preset="blush" title="Blush Elegant">
+              <span class="preset__swatch" style="--p1:#fbeeea;--p2:#a85f63"></span>
+              <span>Blush Elegant</span>
+            </button>
+          </div>
+
+          <label class="field">
+            <span class="field__label" data-i18n="certLang">Bahasa teks sertifikat</span>
+            <select id="certLang">
+              <option value="id" data-i18n="lang.id">Bahasa Indonesia</option>
+              <option value="en" data-i18n="lang.en">English</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary class="panel__head">
+          <span class="panel__icon" aria-hidden="true">2</span>
+          <span>
+            <strong data-i18n="secRecipients">Penerima Sertifikat</strong>
+            <small data-i18n="secRecipientsSub">Tempel nama atau impor Excel/CSV</small>
+          </span>
+        </summary>
+        <div class="panel__body">
+          <label class="field">
+            <span class="field__label" data-i18n="namesBulk">Daftar nama <em data-i18n="namesBulkHint">(satu nama per baris)</em></span>
+            <textarea id="nameInput" rows="4" placeholder="Aisyah Putri&#10;Bagas Pratama&#10;Citra Lestari" data-i18n-ph="phNames"></textarea>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label" data-i18n="category">Kategori</span>
+              <select id="addCategory">
+                <option value="peserta" data-i18n="cat.peserta">Peserta</option>
+                <option value="pemateri" data-i18n="cat.pemateri">Pemateri</option>
+                <option value="mc" data-i18n="cat.mc">MC</option>
+                <option value="moderator" data-i18n="cat.moderator">Moderator</option>
+              </select>
+            </label>
+            <div class="field field--btn">
+              <span class="field__label">&nbsp;</span>
+              <button class="btn btn--dark" id="btnAddNames" type="button" data-i18n="addNames">Tambah nama</button>
+            </div>
+          </div>
+
+          <div class="inline-actions">
+            <label class="btn btn--ghost btn--file">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-i18n="importFile">Impor Excel / CSV</span>
+              <input id="fileInput" type="file" accept=".csv,.txt,.xlsx,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden />
+            </label>
+            <button class="btn btn--ghost btn--danger" id="btnClearNames" type="button" data-i18n="clearAll">Hapus semua</button>
+          </div>
+          <p class="hint" data-i18n="csvHint">Kolom: nama, kategori, identitas, email, institusi. Header opsional.</p>
+          <p class="hint hint--inline" data-i18n="detailHint">Klik ikon panah pada baris penerima untuk mengisi identitas (opsional).</p>
+
+          <div class="recipient-head">
+            <span data-i18n="recipientList">Daftar penerima</span>
+            <span class="pill" id="recipientCount">0</span>
+          </div>
+          <div class="recipient-list" id="recipientList"></div>
+          <p class="empty-note" id="recipientEmpty" data-i18n="noRecipients">Belum ada nama. Tempel daftar nama di atas.</p>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary class="panel__head">
+          <span class="panel__icon" aria-hidden="true">3</span>
+          <span>
+            <strong data-i18n="secName">Nama &amp; Tampilan</strong>
+            <small data-i18n="secNameSub">Atur gaya, ukuran, dan warna nama</small>
+          </span>
+        </summary>
+        <div class="panel__body">
+          <label class="field">
+            <span class="field__label" data-i18n="nameStyle">Gaya nama</span>
+            <select id="nameStyle">
+              <option value="auto" data-i18n="style.auto">Ikut template</option>
+              <option value="script" data-i18n="style.script">Tulisan tangan</option>
+              <option value="serif" data-i18n="style.serif">Serif klasik</option>
+              <option value="sans" data-i18n="style.sans">Sans modern</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field__label">
+              <span data-i18n="nameSize">Ukuran nama</span>
+              <output id="nameSizeValue" for="nameSize">42 pt</output>
+            </span>
+            <input id="nameSize" type="range" min="16" max="90" step="1" value="42" />
+          </label>
+          <label class="check">
+            <input type="checkbox" id="nameAutoFit" checked />
+            <span data-i18n="nameAutoFit">Kecilkan otomatis jika nama panjang</span>
+          </label>
+          <p class="hint" data-i18n="nameSizeHint">Ukuran dasar nama dalam pt. Nama panjang otomatis mengecil jika opsi di atas dicentang.</p>
+
+          <div class="field">
+            <span class="field__label" data-i18n="textColor">Warna teks</span>
+            <div class="color-control">
+              <input id="colorText" type="color" value="#f6efdd" aria-label="Warna teks nama" />
+              <output id="colorTextValue" for="colorText">#f6efdd</output>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary class="panel__head">
+          <span class="panel__icon" aria-hidden="true">4</span>
+          <span>
+            <strong data-i18n="secQr">QR &amp; Posisi</strong>
+            <small data-i18n="secQrSub">Atur QR dan posisi elemen</small>
+          </span>
+        </summary>
+        <div class="panel__body">
+          <label class="check">
+            <input type="checkbox" id="showQr" checked />
+            <span data-i18n="showQr">Tampilkan QR verifikasi</span>
+          </label>
+
+          <label class="field">
+            <span class="field__label">
+              <span data-i18n="qrSize">Ukuran QR</span>
+              <output id="qrSizeValue" for="qrSize">11%</output>
+            </span>
+            <input id="qrSize" type="range" min="6" max="24" step="0.5" value="11" />
+          </label>
+
+          <div class="layout-tools">
+            <label class="check check--box">
+              <input type="checkbox" id="layoutMode" checked />
+              <span data-i18n="layoutMode">Mode atur posisi</span>
+            </label>
+            <label class="check check--box">
+              <input type="checkbox" id="lockLayout" />
+              <span data-i18n="lockLayout">Kunci posisi</span>
+            </label>
+            <button class="btn btn--ghost btn--mini" id="btnResetLayout" type="button" data-i18n="resetLayout">Reset posisi</button>
+          </div>
+          <p class="hint" data-i18n="layoutHint">Mode atur posisi aktif otomatis. Geser nama atau QR pada pratinjau, atau centang Kunci posisi agar tidak bergeser.</p>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary class="panel__head">
+          <span class="panel__icon" aria-hidden="true">5</span>
+          <span>
+            <strong data-i18n="secCode">Nomor &amp; Terbit</strong>
+            <small data-i18n="secCodeSub">Nomor sertifikat, tanggal, dan penerbitan</small>
+          </span>
+        </summary>
+        <div class="panel__body">
+          <label class="field">
+            <span class="field__label" data-i18n="numberMode">Jenis nomor sertifikat</span>
+            <select id="numberMode">
+              <option value="auto" data-i18n="numberModeAuto">Otomatis unik (berbeda tiap sertifikat)</option>
+              <option value="shared" data-i18n="numberModeShared">Nomor universitas (sama untuk semua)</option>
+            </select>
+          </label>
+
+          <div class="field-row" id="autoNoFields">
+            <label class="field">
+              <span class="field__label" data-i18n="certPrefix">Kode awal nomor</span>
+              <input id="certPrefix" type="text" placeholder="PMA" maxlength="12" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span class="field__label" data-i18n="startNumber">Nomor mulai</span>
+              <input id="startNumber" type="number" min="1" step="1" value="1" />
+            </label>
+          </div>
+
+          <div id="sharedNoField" hidden>
+            <label class="field">
+              <span class="field__label" data-i18n="sharedCertNo">Nomor dari universitas</span>
+              <input id="sharedCertNo" type="text" placeholder="001/UN.08/PMA/2026" maxlength="120" autocomplete="off" />
+            </label>
+            <p class="hint" data-i18n="sharedCertNoHint">Satu nomor dipakai untuk semua sertifikat pada batch ini. QR tetap unik per penerima.</p>
+          </div>
+
+          <label class="field">
+            <span class="field__label" data-i18n="certDate">Tanggal sertifikat</span>
+            <input id="certDate" type="date" />
+          </label>
+          <label class="field">
+            <span class="field__label" data-i18n="eventName">Nama kegiatan <em data-i18n="optional">(opsional)</em></span>
+            <input id="eventName" type="text" placeholder="Seminar Nasional 2026" maxlength="160" autocomplete="off" />
+          </label>
+          <p class="hint" data-i18n="eventHint">Nama kegiatan tampil di halaman verifikasi saat QR dipindai.</p>
+          <label class="field">
+            <span class="field__label" data-i18n="verifyUrl">Domain verifikasi <em data-i18n="optional">(opsional)</em></span>
+            <input id="verifyUrl" type="url" placeholder="https://sertifikat.domain.com" autocomplete="off" />
+          </label>
+          <p class="hint" id="autoVerifyHint" hidden></p>
+          <p class="hint" data-i18n="codeHint">Kosongkan domain untuk memakai alamat situs ini. QR berisi tautan unik ke halaman verifikasi.</p>
+
+          <div class="issue-box">
+            <button class="btn btn--dark btn--block" id="btnIssue" type="button" data-i18n="issueAll">Terbitkan semua sertifikat</button>
+            <p class="hint issue-status" id="issueStatus">—</p>
+          </div>
+          <p class="hint" data-i18n="issue.ready">QR akan aktif otomatis saat sertifikat diunduh.</p>
+
+          <button class="btn btn--ghost btn--danger btn--block" id="btnResetAll" type="button" data-i18n="resetAll">Reset semua data</button>
+        </div>
+      </details>
+
+      <div class="sidebar__foot">
+        <p data-i18n="localNote">Data tersimpan di browser ini. Saat diterbitkan, nama, kategori, dan tanggal dikirim ke server untuk halaman verifikasi.</p>
+      </div>
+    </aside>
+
+    <div class="resizer" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="Atur lebar menu kiri" tabindex="0"><span aria-hidden="true"></span></div>
+
+    <!-- ============ PREVIEW ============ -->
+    <main class="stage">
+      <div class="stage__bar">
+        <button class="btn btn--ghost btn--small stage__menu sidebar-toggle" id="btnSidebar" type="button" aria-label="Buka menu sertifikat" aria-expanded="false" aria-controls="sidebar" title="Menu sertifikat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span data-i18n="panel">Menu</span>
+        </button>
+        <div class="stage__nav flex items-center gap-1 min-w-0 flex-1">
+          <button class="icon-btn icon-btn--plain" id="btnPrev" type="button" aria-label="Sebelumnya">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="stage__counter"><strong id="recipientPos">0</strong> <span data-i18n="of">dari</span> <span id="recipientTotal">0</span></span>
+          <button class="icon-btn icon-btn--plain" id="btnNext" type="button" aria-label="Berikutnya">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="stage__who" id="currentWho">—</span>
+          <span class="badge-cat" id="currentCat"></span>
+          <span class="badge-verify" id="verifyBadge" hidden></span>
+        </div>
+        <div class="stage__tools">
+          <div class="zoom-controls" role="group" aria-label="Zoom pratinjau">
+            <button class="icon-btn icon-btn--plain zoom-btn" id="btnZoomOut" type="button" aria-label="Perkecil">−</button>
+            <button class="zoom-level" id="zoomLevel" type="button" title="Kembali ke 100%">100%</button>
+            <button class="icon-btn icon-btn--plain zoom-btn" id="btnZoomIn" type="button" aria-label="Perbesar">+</button>
+          </div>
+
+          <div class="export-menu" id="exportMenu">
+            <button class="btn btn--gold btn--small export-menu__btn" id="btnExport" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="exportMenuList" aria-label="Ekspor Sertifikat" title="Ekspor Sertifikat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="export-menu__label" data-i18n="exportCert">Ekspor Sertifikat</span>
+              <svg class="export-menu__caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="export-menu__list" id="exportMenuList" role="menu" hidden>
+              <button class="export-menu__item" id="btnGallery" type="button" role="menuitem" data-i18n="gallery">Lihat semua</button>
+              <button class="export-menu__item" id="btnPrint" type="button" role="menuitem" data-i18n="printPdf">Unduh PDF</button>
+              <button class="export-menu__item" id="btnZip" type="button" role="menuitem" data-i18n="downloadAll">Unduh semua (ZIP)</button>
+              <button class="export-menu__item" id="btnDownload" type="button" role="menuitem" data-i18n="downloadPng">Unduh PNG</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn--ghost btn--small stage__clear" id="btnClearBgStage" type="button" hidden data-i18n="removeBg">Hapus template</button>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="canvas-fit">
+          <canvas id="certCanvas" width="2339" height="1654" aria-label="Pratinjau sertifikat"></canvas>
+          <div class="layout-badge" id="layoutBadge" hidden data-i18n="layoutBadge">Mode atur posisi aktif — geser elemen pada sertifikat</div>
+        </div>
+      </div>
+
+      <div class="stage__foot">
+        <span data-i18n="footNote">A4 · 200 DPI · siap cetak</span>
+        <span class="stage__dims" id="stageDims">2339 × 1654 px</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ GALLERY MODAL ============ -->
+  <div class="modal" id="galleryModal" hidden>
+    <div class="modal__backdrop" data-close-modal="galleryModal"></div>
+    <div class="modal__card modal__card--wide" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+      <div class="modal__head">
+        <h2 id="galleryTitle" data-i18n="galleryTitle">Semua sertifikat</h2>
+        <button class="icon-btn icon-btn--plain" type="button" data-close-modal="galleryModal" aria-label="Tutup">✕</button>
+      </div>
+      <div class="gallery" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <!-- ============ EDIT CERTIFICATE MODAL ============ -->
+  <div class="modal" id="editCertModal" hidden>
+    <div class="modal__backdrop" data-close-modal="editCertModal"></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="editCertTitle">
+      <div class="modal__head">
+        <h2 id="editCertTitle" data-i18n="editCertTitle">Edit sertifikat</h2>
+        <button class="icon-btn icon-btn--plain" type="button" data-close-modal="editCertModal" aria-label="Tutup">✕</button>
+      </div>
+      <form class="edit-cert" id="editCertForm">
+        <label class="field">
+          <span class="field__label" data-i18n="recipientName">Nama penerima</span>
+          <input id="editCertName" type="text" maxlength="160" autocomplete="off" required />
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="category">Kategori</span>
+          <select id="editCertCategory"></select>
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="eventName">Nama kegiatan</span>
+          <input id="editCertEvent" type="text" maxlength="160" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="certDate">Tanggal sertifikat</span>
+          <input id="editCertDate" type="date" />
+        </label>
+        <p class="hint" data-i18n="editCertHint">Perubahan langsung tersimpan dan memperbarui halaman verifikasi.</p>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-close-modal="editCertModal" data-i18n="cancel">Batal</button>
+          <button type="submit" class="btn btn--gold" data-i18n="save">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ HELP MODAL ============ -->
+  <div class="modal" id="helpModal" hidden>
+    <div class="modal__backdrop" data-close-modal="helpModal"></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal__head">
+        <h2 id="helpTitle" data-i18n="helpTitle">Panduan singkat</h2>
+        <button class="icon-btn icon-btn--plain" type="button" data-close-modal="helpModal" aria-label="Tutup">✕</button>
+      </div>
+      <ol class="help-list">
+        <li><strong data-i18n="help1t">Unggah template</strong><span data-i18n="help1">Unggah desain sertifikat yang sudah jadi (PNG, JPG, PDF, DOCX). Tanda tangan dan ornamen di template tetap utuh.</span></li>
+        <li><strong data-i18n="help2t">Masukkan nama massal</strong><span data-i18n="help2">Tempel daftar nama atau impor Excel/CSV. Pilih kategori peserta, pemateri, MC, atau moderator.</span></li>
+        <li><strong data-i18n="help3t">Atur posisi</strong><span data-i18n="help3">Mode atur posisi aktif otomatis. Geser nama dan QR agar pas, atur ukuran nama dalam pt, atau kunci posisi bila sudah pas.</span></li>
+        <li><strong data-i18n="help4t">Terbitkan QR</strong><span data-i18n="help4">Setiap sertifikat mendapat nomor dan tautan unik. QR otomatis mengarah ke halaman verifikasi berisi nama, kategori, dan tanggal.</span></li>
+        <li><strong data-i18n="help5t">Unduh</strong><span data-i18n="help5">Unduh PNG satu per satu atau ZIP untuk semua. QR aktif otomatis saat diunduh.</span></li>
+      </ol>
+      <p class="help-note" data-i18n="helpNote">Data sertifikat disimpan di server lokal (data/certificates.json) dan dapat dicek di /v/&lt;kode&gt;.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/certificate.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

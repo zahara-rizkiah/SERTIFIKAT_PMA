@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Web Sertifikat PMA</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/assets/img/favicon.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 50: "#f1f5fb", 100: "#dbe7f5", 200: "#bfd3ec", 300: "#93b3dd", 400: "#5f8dc8", 500: "#3b6eae", 600: "#2c5591", 700: "#234576", 800: "#173a66", 900: "#0b1f3a", 950: "#071527" },
+            gold: { 100: "#fbf5e7", 300: "#e6d3a3", 500: "#c9a24a", 700: "#a17f2f" }
+          },
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            display: ["Playfair Display", "Georgia", "serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="/assets/css/login.css" />
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
+  <main class="min-h-screen lg:grid lg:grid-cols-[1.05fr_1fr]">
+
+    <!-- Brand panel -->
+    <section class="relative hidden overflow-hidden bg-navy-900 px-12 py-14 text-white lg:flex lg:flex-col lg:justify-between xl:px-16">
+      <div class="login-glow login-glow--gold" aria-hidden="true"></div>
+      <div class="login-glow login-glow--blue" aria-hidden="true"></div>
+      <div class="login-grid" aria-hidden="true"></div>
+
+      <div class="relative z-10">
+        <div class="flex items-center gap-4">
+          <span class="login-logo" aria-hidden="true">
+            <img src="/assets/img/pma-logo-mark.png" alt="Logo Program Studi Pendidikan Matematika" width="84" height="84" />
+          </span>
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">Program Studi Pendidikan Matematika</span>
+            <span class="mt-1 block text-sm text-white/60">UIN Ar-Raniry · Fakultas Tarbiyah dan Keguruan</span>
+          </div>
+        </div>
+
+        <h1 class="mt-12 max-w-lg font-display text-4xl font-bold leading-tight xl:text-5xl">
+          Studio Sertifikat <span class="text-gold-300">PMA</span>
+        </h1>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-white/65">
+          Panel admin untuk membuat, menerbitkan, dan memverifikasi sertifikat digital dengan QR yang aman.
+        </p>
+
+        <ul class="mt-10 space-y-3.5 text-sm text-white/75">
+          <li class="flex items-center gap-3">
+            <span class="grid h-5 w-5 flex-none place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
+              <svg viewBox="0 0 24 24" class="h-3 w-3" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Template desain sendiri, nama massal, dan QR otomatis
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="grid h-5 w-5 flex-none place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
+              <svg viewBox="0 0 24 24" class="h-3 w-3" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Verifikasi publik lewat halaman <span class="font-mono text-[12px] text-white/60">/v/&lt;kode&gt;</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="grid h-5 w-5 flex-none place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
+              <svg viewBox="0 0 24 24" class="h-3 w-3" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Ekspor PNG, PDF, dan ZIP siap cetak
+          </li>
+        </ul>
+      </div>
+
+      <p class="relative z-10 text-[11px] tracking-wide text-white/35">© <span class="login-year">2026</span> Studio Sertifikat PMA</p>
+    </section>
+
+    <!-- Form panel -->
+    <section class="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
+      <div class="w-full max-w-[420px]">
+
+        <!-- Mobile brand -->
+        <div class="mb-6 flex flex-col items-center gap-3 text-center lg:hidden">
+          <span class="login-logo login-logo--sm" aria-hidden="true">
+            <img src="/assets/img/pma-logo-mark.png" alt="" width="64" height="64" />
+          </span>
+          <div>
+            <p class="font-display text-lg font-bold leading-tight text-navy-900">Studio Sertifikat PMA</p>
+            <p class="mt-1 text-[11px] text-slate-500">Panel admin · UIN Ar-Raniry</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_20px_60px_-20px_rgba(11,31,58,0.25)] sm:p-8">
+
+          <!-- Loading -->
+          <div class="login__state py-10 text-center" id="loadingView">
+            <span class="login__spinner" aria-hidden="true"></span>
+            <p class="mt-4 text-sm font-medium text-slate-500">Memeriksa sesi admin…</p>
+          </div>
+
+          <!-- Server error -->
+          <div class="login__state text-center" id="errorView" hidden>
+            <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-rose-50 text-rose-600">
+              <svg viewBox="0 0 24 24" class="h-6 w-6" aria-hidden="true"><path d="M12 7v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </div>
+            <h2 class="mt-4 text-lg font-bold text-slate-900">Server tidak merespons</h2>
+            <p class="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-slate-500">Pastikan server sudah berjalan, lalu muat ulang halaman ini.</p>
+            <button class="login__btn mt-6" type="button" onclick="location.reload()">Muat ulang</button>
+          </div>
+
+          <!-- First-time setup -->
+          <div class="login__state" id="setupView" hidden>
+            <span class="login__eyebrow">Penyiapan awal</span>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight text-navy-900">Buat password admin</h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-500">Password ini dipakai untuk masuk ke Studio Sertifikat PMA. Simpan di tempat aman.</p>
+
+            <form class="mt-6 space-y-4" id="setupForm" autocomplete="off">
+              <label class="login__field">
+                <span>Password baru</span>
+                <span class="login__pw">
+                  <input id="setupPassword" class="login__input" type="password" minlength="8" maxlength="200" required placeholder="Minimal 8 karakter" autocomplete="new-password" />
+                  <button type="button" class="login__eye" data-pw-toggle="setupPassword" aria-label="Tampilkan password">Lihat</button>
+                </span>
+              </label>
+              <label class="login__field">
+                <span>Ulangi password</span>
+                <span class="login__pw">
+                  <input id="setupConfirm" class="login__input" type="password" minlength="8" maxlength="200" required placeholder="Ketik ulang password" autocomplete="new-password" />
+                  <button type="button" class="login__eye" data-pw-toggle="setupConfirm" aria-label="Tampilkan password">Lihat</button>
+                </span>
+              </label>
+              <p class="login__error" id="setupError" hidden></p>
+              <button class="login__btn" type="submit">Simpan &amp; masuk</button>
+            </form>
+          </div>
+
+          <!-- Login -->
+          <div class="login__state" id="loginView" hidden>
+            <span class="login__eyebrow">Area terbatas</span>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight text-navy-900">Masuk sebagai admin</h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-500">Hanya admin yang dapat membuka Studio dan membuat sertifikat.</p>
+
+            <form class="mt-6 space-y-4" id="loginForm" autocomplete="off">
+              <label class="login__field">
+                <span>Password admin</span>
+                <span class="login__pw">
+                  <input id="loginPassword" class="login__input" type="password" maxlength="200" required placeholder="Masukkan password" autocomplete="current-password" />
+                  <button type="button" class="login__eye" data-pw-toggle="loginPassword" aria-label="Tampilkan password">Lihat</button>
+                </span>
+              </label>
+              <p class="login__error" id="loginError" hidden></p>
+              <button class="login__btn" type="submit">Masuk</button>
+            </form>
+          </div>
+        </div>
+
+        <a class="mt-5 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-navy-900" href="/verifikasi.html">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Buka halaman verifikasi publik
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/js/login.js"></script>
+</body>
+</html>

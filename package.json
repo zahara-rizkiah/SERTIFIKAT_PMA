@@ -1,0 +1,12 @@
+{
+  "name": "studio-sertifikat-pma",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Studio Sertifikat PMA: template siap pakai, nama massal, QR verifikasi unik, dan login admin.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

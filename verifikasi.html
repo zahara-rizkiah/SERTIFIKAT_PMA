@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Sertifikat — Web Sertifikat PMA</title>
+  <link rel="icon" href="/assets/img/favicon.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 50: "#f1f5fb", 100: "#dbe7f5", 200: "#bfd3ec", 300: "#93b3dd", 400: "#5f8dc8", 500: "#3b6eae", 600: "#2c5591", 700: "#234576", 800: "#173a66", 900: "#0b1f3a", 950: "#071527" },
+            gold: { 100: "#fbf5e7", 300: "#e6d3a3", 500: "#c9a24a", 700: "#a17f2f" }
+          },
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            display: ["Playfair Display", "Georgia", "serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="/assets/css/verify.css" />
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
+  <header class="vtop sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+      <a class="vbrand flex min-w-0 items-center gap-3 no-underline" href="/">
+        <span class="vbrand__mark grid h-10 w-10 flex-none place-items-center overflow-hidden rounded-xl bg-navy-900 ring-1 ring-navy-800" aria-hidden="true">
+          <img class="h-full w-full object-cover" src="/assets/img/pma-logo.png" alt="" width="40" height="40" />
+        </span>
+        <span class="vbrand__text flex min-w-0 flex-col leading-tight">
+          <strong class="truncate font-display text-[17px] text-navy-900">Studio Sertifikat PMA</strong>
+          <small class="truncate text-[11px] text-slate-500" data-i18n="brandSub">Halaman verifikasi resmi</small>
+        </span>
+      </a>
+      <div class="vtop__actions flex items-center gap-2 sm:gap-3">
+        <a href="/" class="vlink hidden items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-navy-900 sm:inline-flex">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" aria-hidden="true"><path d="M10 19l-7-7 7-7M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="backToApp">Buka Studio</span>
+        </a>
+        <div class="vlang inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Bahasa">
+          <button type="button" class="vlang__btn is-active" data-lang="id">ID</button>
+          <button type="button" class="vlang__btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="vmain px-4 pb-12 pt-8 sm:px-6 sm:pt-10">
+    <div class="vshell mx-auto w-full max-w-3xl">
+      <div class="vcard overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_30px_80px_-30px_rgba(11,31,58,0.35)]">
+
+        <!-- Loading -->
+        <div class="vstate px-6 py-20 text-center" id="stateLoading">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="mt-4 text-sm font-medium text-slate-500" data-i18n="loading">Memeriksa sertifikat…</p>
+        </div>
+
+        <!-- Not found -->
+        <div class="vstate px-6 py-16 text-center" id="stateInvalid" hidden>
+          <div class="vseal vseal--bad mx-auto" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </div>
+          <h1 class="mt-5 font-display text-2xl font-bold text-navy-900" data-i18n="notFoundTitle">Sertifikat tidak ditemukan</h1>
+          <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500" data-i18n="notFoundText">Kode verifikasi tidak terdaftar. Periksa kembali tautan atau kode yang Anda pindai.</p>
+        </div>
+
+        <!-- Server error -->
+        <div class="vstate px-6 py-16 text-center" id="stateError" hidden>
+          <div class="vseal vseal--warn mx-auto" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 7v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </div>
+          <h1 class="mt-5 font-display text-2xl font-bold text-navy-900" data-i18n="errorTitle">Verifikasi belum dapat dilakukan</h1>
+          <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500" data-i18n="errorText">Server verifikasi tidak merespons. Coba muat ulang halaman ini.</p>
+        </div>
+
+        <!-- Valid -->
+        <div id="stateValid" hidden>
+          <div class="vhero relative overflow-hidden px-6 py-10 text-center text-white sm:px-10 sm:py-12">
+            <div class="vhero__glow vhero__glow--gold" aria-hidden="true"></div>
+            <div class="vhero__glow vhero__glow--blue" aria-hidden="true"></div>
+            <div class="vhero__lines" aria-hidden="true"></div>
+
+            <div class="relative z-10">
+              <div class="vseal mx-auto" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <span class="vbadge mt-4 inline-flex items-center gap-1.5" data-i18n="verified">Sertifikat terverifikasi</span>
+              <h1 id="recipientName" class="mx-auto mt-4 max-w-xl font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">—</h1>
+              <p class="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm text-white/70">
+                <span class="vchip" id="recipientCategory">—</span>
+                <span class="vdot" aria-hidden="true"></span>
+                <span id="heroDate">—</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="vsection px-6 py-7 sm:px-8">
+            <div class="mb-5 flex items-center gap-3">
+              <span class="h-px w-6 bg-blue-500" aria-hidden="true"></span>
+              <h2 class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500" data-i18n="certificate">Data sertifikat</h2>
+            </div>
+
+            <dl class="vdata vdata--grid grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              <div class="vdata__row">
+                <dt data-i18n="name">Nama</dt>
+                <dd class="vdata__value font-semibold text-slate-900" id="detailName">—</dd>
+              </div>
+              <div class="vdata__row" id="rowCertNo">
+                <dt data-i18n="certNo">No. sertifikat</dt>
+                <dd class="vdata__value mono" id="detailCertNo">—</dd>
+              </div>
+              <div class="vdata__row">
+                <dt data-i18n="category">Kategori</dt>
+                <dd class="vdata__value" id="detailCategory">—</dd>
+              </div>
+              <div class="vdata__row" id="rowEvent" hidden>
+                <dt data-i18n="eventName">Nama kegiatan</dt>
+                <dd class="vdata__value" id="detailEvent">—</dd>
+              </div>
+              <div class="vdata__row" id="rowIdentity" hidden>
+                <dt data-i18n="identity">Identitas</dt>
+                <dd class="vdata__value" id="detailIdentity">—</dd>
+              </div>
+              <div class="vdata__row" id="rowInstitution" hidden>
+                <dt data-i18n="institution">Institusi</dt>
+                <dd class="vdata__value" id="detailInstitution">—</dd>
+              </div>
+              <div class="vdata__row">
+                <dt data-i18n="date">Tanggal</dt>
+                <dd class="vdata__value" id="detailDate">—</dd>
+              </div>
+              <div class="vdata__row">
+                <dt data-i18n="issuedAt">Diterbitkan</dt>
+                <dd class="vdata__value" id="detailIssued">—</dd>
+              </div>
+              <div class="vdata__row">
+                <dt data-i18n="code">Kode verifikasi</dt>
+                <dd class="vdata__value mono" id="detailCode">—</dd>
+              </div>
+              <div class="vdata__row">
+                <dt data-i18n="status">Status</dt>
+                <dd><span class="vstatus" data-i18n="validStatus">Valid &amp; terdaftar</span></dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="vactions flex flex-col-reverse gap-2.5 border-t border-slate-100 px-6 py-5 sm:flex-row sm:justify-end sm:px-8">
+            <button type="button" class="vbtn" id="btnPrint">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="7" y="14" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+              <span data-i18n="print">Cetak halaman</span>
+            </button>
+            <button type="button" class="vbtn vbtn--primary" id="btnCopy">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+              <span data-i18n="copyLink">Salin tautan verifikasi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <section class="vsearch mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+          <div class="min-w-0">
+            <h2 class="text-sm font-bold text-navy-900" data-i18n="checkTitle">Cek sertifikat lain</h2>
+            <p class="mt-1 text-xs leading-relaxed text-slate-500" data-i18n="checkText">Masukkan kode verifikasi yang tertera pada QR sertifikat.</p>
+          </div>
+          <form id="searchForm" class="vsearch__form flex w-full gap-2 sm:w-auto sm:min-w-[340px]" autocomplete="off">
+            <input id="searchInput" class="vsearch__input min-w-0 flex-1" type="text" placeholder="Kode verifikasi" data-i18n-ph="checkPlaceholder" aria-label="Kode verifikasi" />
+            <button type="submit" class="vbtn vbtn--dark" data-i18n="check">Periksa</button>
+          </form>
+        </div>
+      </section>
+
+      <footer class="vfoot mt-8 text-center">
+        <p class="text-[11px] leading-relaxed text-slate-400" data-i18n="footNote">Halaman ini menampilkan data yang tercatat saat sertifikat diterbitkan.</p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="/assets/js/verify.js"></script>
+</body>
+</html>
